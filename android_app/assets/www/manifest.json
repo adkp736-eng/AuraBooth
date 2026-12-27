@@ -1,0 +1,19 @@
+{
+  "name": "AuraBooth — Aesthetic Photo-Strip Studio",
+  "short_name": "AuraBooth",
+  "description": "Ultra-aesthetic, Pinterest-core web photobooth & photo-strip studio. 100% offline, zero login, zero watermarks.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fff5f7",
+  "theme_color": "#f6c9d8",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["photo", "lifestyle", "entertainment"]
+}

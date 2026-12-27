@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="coquette">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="AuraBooth — Ultra-aesthetic, Pinterest-core web photobooth & photo-strip studio. Offline-first, zero login, zero watermarks.">
+  <meta name="theme-color" content="#f6c9d8" id="metaThemeColor">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="AuraBooth">
+  <title>AuraBooth — Aesthetic Photo-Strip Studio</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Global screen flash overlay for shutter effect -->
+  <div class="screen-flash" id="screenFlash" aria-hidden="true"></div>
+
+  <!-- Hidden file inputs for gallery photo picking -->
+  <input type="file" id="galleryInputMulti" accept="image/*" multiple class="sr-only" aria-label="Upload multiple photos from gallery">
+  <input type="file" id="galleryInputSingle" accept="image/*" class="sr-only" aria-label="Upload a photo into selected slot">
+
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="icon.svg" alt="AuraBooth camera emblem" class="brand-mark" width="34" height="34">
+      <div>
+        <h1 class="brand-title">AuraBooth</h1>
+        <span class="brand-sub">Offline Photo-Strip Studio</span>
+      </div>
+    </div>
+
+    <nav class="mode-nav" aria-label="App views">
+      <button type="button" class="mode-btn is-active" data-view="booth" id="navBooth">Photobooth</button>
+      <button type="button" class="mode-btn" data-view="studio" id="navStudio">Studio</button>
+      <button type="button" class="mode-btn" data-view="normal" id="navNormal">Normal Cam</button>
+      <button type="button" class="mode-btn" data-view="vault" id="navVault">
+        Vault <span class="vault-badge" id="vaultCount">0</span>
+      </button>
+    </nav>
+
+    <div class="theme-switcher" role="group" aria-label="UI Theme Switcher">
+      <button type="button" class="theme-pill is-active" data-theme-set="coquette" title="Coquette Cream & Rose">
+        <span class="theme-dot dot-coquette"></span><span>Coquette</span>
+      </button>
+      <button type="button" class="theme-pill" data-theme-set="y2k" title="Icy Y2K Chrome">
+        <span class="theme-dot dot-y2k"></span><span>Y2K</span>
+      </button>
+      <button type="button" class="theme-pill" data-theme-set="aero" title="Frutiger Aero Sky">
+        <span class="theme-dot dot-aero"></span><span>Aero</span>
+      </button>
+      <button type="button" class="theme-pill" data-theme-set="matcha" title="Matcha & Scrapbook">
+        <span class="theme-dot dot-matcha"></span><span>Matcha</span>
+      </button>
+      <button type="button" class="theme-pill" data-theme-set="streetwear" title="Streetwear Slate & Silver">
+        <span class="theme-dot dot-streetwear"></span><span>Slate</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- Main 2-Column Studio Workspace (Booth / Studio on left, Live Strip Preview on right) -->
+    <div class="workspace-grid" id="workspaceGrid">
+      <!-- LEFT COLUMN: Active Panel -->
+      <div class="controls-column">
+
+        <!-- ── VIEW 1: CAMERA & UPLOAD BOOTH ──────────────────────────────── -->
+        <section class="panel-card view-panel is-active" id="viewBooth" aria-label="Camera and Upload Booth">
+          <div class="section-header">
+            <h2 class="section-title">Capture Booth</h2>
+            <span class="section-hint" id="boothStatusHint">Choose layout &amp; snap or upload</span>
+          </div>
+
+          <!-- Layout Selector -->
+          <div class="pill-row" role="group" aria-label="Photo strip layout">
+            <button type="button" class="chip-btn" data-layout="1">1-Cut Polaroid</button>
+            <button type="button" class="chip-btn" data-layout="2">2-Cut Vertical</button>
+            <button type="button" class="chip-btn" data-layout="3">3-Cut Strip</button>
+            <button type="button" class="chip-btn is-active" data-layout="4">4-Cut Life4Cuts</button>
+          </div>
+
+          <!-- Live Camera Viewport -->
+          <div class="camera-shell" id="cameraShell">
+            <video id="cameraVideo" class="camera-video" autoplay playsinline muted></video>
+            <div class="camera-frame-guide" aria-hidden="true">
+              <div class="camera-crop-box" id="cameraCropBox" style="width: 78%; height: 84%;"></div>
+            </div>
+            <div class="camera-hud-top">
+              <span class="hud-pill"><span class="live-dot is-off" id="liveDot"></span><span id="camStateText">Camera Off</span></span>
+              <span class="hud-pill" id="targetSlotHud">Slot 1 of 4</span>
+            </div>
+            <div class="camera-fallback" id="cameraFallback">
+              <div class="camera-fallback-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </div>
+              <h3 id="fallbackTitle">Ready for your photos</h3>
+              <p id="fallbackDesc">Enable your live camera for 3-2-1 flash captures, or pick photos straight from your gallery.</p>
+              <div class="pill-row" style="justify-content:center; margin-top:6px; margin-bottom:0;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnStartCamInline">Enable Camera</button>
+                <button type="button" class="btn btn-soft btn-sm" id="btnPickGalleryInline">Pick from Gallery</button>
+                <button type="button" class="btn btn-soft btn-sm" id="btnLoadDemoInline">Try Sample Shots</button>
+              </div>
+            </div>
+            <div class="countdown-overlay" id="countdownOverlay" aria-live="polite">
+              <span class="countdown-num" id="countdownNum">3</span>
+            </div>
+          </div>
+
+          <!-- Camera Quick Tools -->
+          <div class="quick-tools">
+            <div class="tool-group">
+              <span class="tool-label">Timer</span>
+              <button type="button" class="chip-btn btn-sm" data-timer="0">Off</button>
+              <button type="button" class="chip-btn btn-sm is-active" data-timer="3">3s</button>
+              <button type="button" class="chip-btn btn-sm" data-timer="5">5s</button>
+            </div>
+            <div class="tool-group">
+              <button type="button" class="chip-btn btn-sm is-active" id="btnMirrorToggle" aria-pressed="true">Mirror: On</button>
+              <button type="button" class="chip-btn btn-sm" id="btnFlipCam" title="Switch front/back camera">Switch Cam</button>
+              <button type="button" class="chip-btn btn-sm is-active" id="btnSoundToggle" aria-pressed="true" title="Toggle countdown beeps and shutter sound">Sound: On</button>
+            </div>
+          </div>
+
+          <!-- Primary Capture & Upload Actions -->
+          <div class="booth-actions">
+            <button type="button" class="btn btn-primary" id="btnSnapSingle">Snap Shot</button>
+            <button type="button" class="btn btn-soft" id="btnAutoShoot">Auto-Shoot Strip</button>
+            <button type="button" class="btn btn-soft" id="btnPickGallery">Pick from Gallery</button>
+            <button type="button" class="btn btn-soft" id="btnGoStudio">Customize Strip →</button>
+          </div>
+
+          <!-- Quick Real-Time Filter Bar -->
+          <div class="section-header" style="margin-bottom:6px; margin-top:4px;">
+            <span class="tool-label">Live Filter</span>
+            <span class="section-hint" id="activeFilterLabel">Original Clean</span>
+          </div>
+          <div class="filter-scroll" id="boothFilterBar" role="group" aria-label="Quick filters"></div>
+
+          <!-- Individual Slot Manager (Retake or Upload any single shot) -->
+          <div class="section-header" style="margin-top:14px; margin-bottom:4px;">
+            <span class="tool-label">Strip Slots</span>
+            <button type="button" class="slot-mini-btn" id="btnClearPhotos" style="flex:0 0 auto; padding:4px 10px;">Clear Shots</button>
+          </div>
+          <div class="slots-grid" id="slotsGrid"></div>
+        </section>
+
+        <!-- ── VIEW 2: STRIP CUSTOMIZER STUDIO ────────────────────────────── -->
+        <section class="panel-card view-panel" id="viewStudio" aria-label="Strip Customizer Studio">
+          <div class="section-header">
+            <h2 class="section-title">Strip Studio</h2>
+            <span class="section-hint">Tap to style · Drag stickers on preview</span>
+          </div>
+
+          <div class="studio-tabs" role="tablist" aria-label="Studio customization tabs">
+            <button type="button" class="studio-tab-btn is-active" data-stab="frames" role="tab" aria-selected="true">Frames (13)</button>
+            <button type="button" class="studio-tab-btn" data-stab="filters" role="tab" aria-selected="false">Filters (18)</button>
+            <button type="button" class="studio-tab-btn" data-stab="stickers" role="tab" aria-selected="false">Stickers (54)</button>
+            <button type="button" class="studio-tab-btn" data-stab="text" role="tab" aria-selected="false">Text &amp; Draw</button>
+          </div>
+
+          <!-- Studio Pane: Frames -->
+          <div class="studio-pane is-active" id="stab-frames" role="tabpanel">
+            <div class="frames-grid" id="framesGrid"></div>
+
+            <div class="custom-frame-box">
+              <div class="section-header" style="margin-bottom:4px;">
+                <span class="tool-label">Custom Color &amp; Gradient Studio</span>
+                <span class="section-hint">Instant border remix</span>
+              </div>
+              <div class="color-row">
+                <label class="section-hint" for="customColorA">Start</label>
+                <input type="color" id="customColorA" class="color-input" value="#ffd6e6" aria-label="Custom frame start color">
+                <label class="section-hint" for="customColorB">End</label>
+                <input type="color" id="customColorB" class="color-input" value="#d9eeff" aria-label="Custom frame end color">
+                <button type="button" class="chip-btn btn-sm" id="btnApplyCustomSolid">Solid</button>
+                <button type="button" class="chip-btn btn-sm" id="btnApplyCustomGrad">Gradient</button>
+              </div>
+              <div class="gradient-presets" id="gradientPresets" aria-label="Pastel and chrome gradient presets"></div>
+            </div>
+          </div>
+
+          <!-- Studio Pane: Filters -->
+          <div class="studio-pane" id="stab-filters" role="tabpanel">
+            <div class="filter-cat-tabs" id="studioFilterCats" role="group" aria-label="Studio filter categories">
+              <button type="button" class="chip-btn btn-sm is-active" data-fcat="all">All (18)</button>
+              <button type="button" class="chip-btn btn-sm" data-fcat="instagram">Instagram (10)</button>
+              <button type="button" class="chip-btn btn-sm" data-fcat="film">Pinterest &amp; Film (7)</button>
+            </div>
+            <div class="filters-grid" id="studioFiltersGrid"></div>
+            <div class="custom-frame-box" style="margin-top:12px;">
+              <div class="range-row">
+                <label for="filterIntensity" class="field-label" style="min-width:110px;">Filter Strength</label>
+                <input type="range" id="filterIntensity" min="0" max="100" value="100">
+                <span class="inspector-val" id="filterIntensityVal">100%</span>
+              </div>
+              <div class="range-row" style="margin-top:10px;">
+                <label for="softGlowSlider" class="field-label" style="min-width:110px;">Soft Glow</label>
+                <input type="range" id="softGlowSlider" min="0" max="100" value="0">
+                <span class="inspector-val" id="softGlowVal">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Studio Pane: Stickers -->
+          <div class="studio-pane" id="stab-stickers" role="tabpanel">
+            <div class="sticker-cat-tabs" role="group" aria-label="Sticker categories">
+              <button type="button" class="chip-btn btn-sm is-active" data-scat="coquette">Cute &amp; Coquette</button>
+              <button type="button" class="chip-btn btn-sm" data-scat="y2k">Y2K &amp; Streetwear</button>
+              <button type="button" class="chip-btn btn-sm" data-scat="badges">Retro Stamps &amp; Badges</button>
+              <button type="button" class="chip-btn btn-sm" data-scat="music">♪ Music</button>
+            </div>
+            <div class="sticker-grid" id="stickerGrid"></div>
+
+            <!-- Editable "Now Playing" Music Widget Creator -->
+            <input type="file" id="musicCoverInput" accept="image/*" class="sr-only" aria-label="Upload square cover art for Music Widget">
+            <div class="music-builder is-hidden" id="musicWidgetBuilder">
+              <div class="music-preview-stage" id="musicLivePreviewWrap"></div>
+
+              <div class="music-form-grid">
+                <div class="field-group">
+                  <label class="field-label" for="musicTitleInput">Song Title</label>
+                  <input type="text" id="musicTitleInput" class="text-input" maxlength="32" value="Tu Chahiye" placeholder="e.g., Tu Chahiye">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="musicArtistInput">Artist Name</label>
+                  <input type="text" id="musicArtistInput" class="text-input" maxlength="30" value="Atif Aslam" placeholder="e.g., Atif Aslam">
+                </div>
+              </div>
+
+              <div class="music-cover-row">
+                <button type="button" class="chip-btn btn-sm" id="btnMusicUploadCover">Upload Cover</button>
+                <div class="music-preset-dots" id="musicCoverPresets" aria-label="Cover art presets">
+                  <button type="button" class="cover-preset is-active" data-mcover="vinyl" title="Vinyl Disc" aria-label="Vinyl disc preset"></button>
+                  <button type="button" class="cover-preset" data-mcover="sunset" title="Sunset Blush" aria-label="Sunset blush preset"></button>
+                  <button type="button" class="cover-preset" data-mcover="aqua" title="Aero Aqua" aria-label="Aero aqua preset"></button>
+                  <button type="button" class="cover-preset" data-mcover="matcha" title="Matcha Cream" aria-label="Matcha cream preset"></button>
+                </div>
+              </div>
+
+              <div class="range-row">
+                <label for="musicProgressSlider" class="field-label" style="min-width:66px;">Progress</label>
+                <input type="range" id="musicProgressSlider" min="5" max="98" value="34">
+                <span class="inspector-val" id="musicTimeLabel" style="min-width:74px;">1:14 / 3:42</span>
+              </div>
+
+              <div class="pill-row" style="margin-bottom:0;" id="musicStyleRow" role="group" aria-label="Music widget style">
+                <button type="button" class="chip-btn btn-sm is-active" data-mstyle="glass">Frosted Glass</button>
+                <button type="button" class="chip-btn btn-sm" data-mstyle="dark">Dark Vinyl</button>
+                <button type="button" class="chip-btn btn-sm" data-mstyle="coquette">Coquette Pastel</button>
+              </div>
+
+              <div class="booth-actions" style="margin-bottom:0;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnDropMusicStrip">Drop on Photo Strip</button>
+                <button type="button" class="btn btn-soft btn-sm" id="btnDropMusicNormal">Drop on Normal Cam</button>
+              </div>
+            </div>
+
+            <!-- Selected Sticker Inspector -->
+            <div class="sticker-inspector is-hidden" id="stickerInspector">
+              <div class="section-header" style="margin-bottom:0;">
+                <span class="tool-label">Selected Item</span>
+                <div style="display:flex; gap:5px;">
+                  <button type="button" class="slot-mini-btn" id="btnStickerFlip">Flip</button>
+                  <button type="button" class="slot-mini-btn" id="btnStickerFront">Front</button>
+                  <button type="button" class="slot-mini-btn" id="btnStickerDup">Copy</button>
+                  <button type="button" class="btn btn-danger btn-sm" id="btnStickerDel" style="padding:3px 9px; font-size:0.68rem;">Delete</button>
+                </div>
+              </div>
+              <div class="inspector-row">
+                <label for="stickerScaleSlider">Size</label>
+                <input type="range" id="stickerScaleSlider" min="0.4" max="2.4" step="0.05" value="1">
+                <span class="inspector-val" id="stickerScaleVal">100%</span>
+              </div>
+              <div class="inspector-row">
+                <label for="stickerRotSlider">Rotate</label>
+                <input type="range" id="stickerRotSlider" min="-180" max="180" step="1" value="0">
+                <span class="inspector-val" id="stickerRotVal">0°</span>
+              </div>
+            </div>
+
+            <div class="booth-actions" style="margin-top:12px; margin-bottom:0;">
+              <button type="button" class="btn btn-soft btn-sm" id="btnClearStickers">Clear All Stickers</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnResetAll">Reset All</button>
+              <span class="reset-confirm is-hidden" id="resetConfirmWrap">
+                <span class="section-hint">Clear edits?</span>
+                <button type="button" class="btn btn-danger btn-sm" id="btnResetConfirm">Yes, Reset</button>
+                <button type="button" class="btn btn-soft btn-sm" id="btnResetCancel">Cancel</button>
+              </span>
+            </div>
+          </div>
+
+          <!-- Studio Pane: Text, Draw & Export -->
+          <div class="studio-pane" id="stab-text" role="tabpanel">
+            <div class="field-stack">
+              <!-- Draggable Custom Text Overlay Tool -->
+              <div class="custom-frame-box" style="margin-top:0;">
+                <div class="section-header" style="margin-bottom:6px;">
+                  <span class="tool-label">Custom Text Overlay</span>
+                  <span class="section-hint">Drag, resize &amp; rotate on strip</span>
+                </div>
+                <div class="text-add-row">
+                  <input type="text" id="overlayTextInput" class="text-input" maxlength="48" placeholder="Add caption, name, or inside joke...">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnAddStripText">Add Text</button>
+                </div>
+                <div class="pill-row" style="margin-top:8px; margin-bottom:8px;" id="overlayFontRow">
+                  <button type="button" class="chip-btn btn-sm is-active" data-tfont="hand">Handwritten</button>
+                  <button type="button" class="chip-btn btn-sm" data-tfont="serif">Clean Serif</button>
+                  <button type="button" class="chip-btn btn-sm" data-tfont="street">Bold Street</button>
+                  <button type="button" class="chip-btn btn-sm" data-tfont="mono">Receipt Mono</button>
+                </div>
+                <div class="swatch-row" id="overlayColorRow" aria-label="Text color swatches">
+                  <span class="section-hint">Ink</span>
+                  <button type="button" class="ink-swatch is-active" data-tcolor="#ffffff" style="background:#ffffff;" title="White" aria-label="White text"></button>
+                  <button type="button" class="ink-swatch" data-tcolor="#1c1c20" style="background:#1c1c20;" title="Black" aria-label="Black text"></button>
+                  <button type="button" class="ink-swatch" data-tcolor="#f497b6" style="background:#f497b6;" title="Blush Pink" aria-label="Blush pink text"></button>
+                  <button type="button" class="ink-swatch" data-tcolor="#cbd5e1" style="background:#cbd5e1;" title="Icy Silver" aria-label="Icy silver text"></button>
+                  <button type="button" class="ink-swatch" data-tcolor="#7fa074" style="background:#7fa074;" title="Sage Green" aria-label="Sage green text"></button>
+                </div>
+              </div>
+
+              <!-- Doodle / Brush Pen Tool -->
+              <div class="custom-frame-box" style="margin-top:0;">
+                <div class="section-header" style="margin-bottom:6px;">
+                  <span class="tool-label">Doodle / Brush Pen</span>
+                  <button type="button" class="chip-btn btn-sm" id="btnStripDrawToggle" aria-pressed="false">Draw: Off</button>
+                </div>
+                <div class="swatch-row" id="stripDrawColorRow" aria-label="Brush ink colors">
+                  <span class="section-hint">Ink</span>
+                  <button type="button" class="ink-swatch is-active" data-dcolor="#ffffff" style="background:#ffffff;" title="White"></button>
+                  <button type="button" class="ink-swatch" data-dcolor="#1c1c20" style="background:#1c1c20;" title="Black"></button>
+                  <button type="button" class="ink-swatch" data-dcolor="#f497b6" style="background:#f497b6;" title="Blush Pink"></button>
+                  <button type="button" class="ink-swatch" data-dcolor="#cbd5e1" style="background:#cbd5e1;" title="Icy Silver"></button>
+                  <button type="button" class="ink-swatch" data-dcolor="#fff1d6" style="background:#fff1d6;" title="Warm Cream"></button>
+                </div>
+                <div class="range-row" style="margin-top:8px;">
+                  <label for="brushSizeSlider" class="field-label" style="min-width:68px;">Size</label>
+                  <input type="range" id="brushSizeSlider" min="2" max="18" value="5">
+                  <span class="inspector-val" id="brushSizeVal">5px</span>
+                </div>
+                <div class="booth-actions" style="margin-top:8px; margin-bottom:0;">
+                  <button type="button" class="btn btn-soft btn-sm" id="btnStripDoodleUndo">Undo</button>
+                  <button type="button" class="btn btn-soft btn-sm" id="btnStripDoodleClear">Clear Doodles</button>
+                </div>
+              </div>
+
+              <!-- Strip Footer Caption -->
+              <div class="field-group">
+                <label class="field-label" for="captionInput">Strip Footer Caption</label>
+                <input type="text" id="captionInput" class="text-input" maxlength="44" placeholder="e.g., Sunday matcha run · besties" value="aura booth memories">
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">Footer Caption Style</span>
+                <div class="pill-row" style="margin-bottom:0;" id="captionFontRow">
+                  <button type="button" class="chip-btn btn-sm is-active" data-cfont="hand">Handwritten</button>
+                  <button type="button" class="chip-btn btn-sm" data-cfont="serif">Serif</button>
+                  <button type="button" class="chip-btn btn-sm" data-cfont="mono">Receipt Mono</button>
+                  <button type="button" class="chip-btn btn-sm" data-cfont="clean">Clean Sans</button>
+                </div>
+              </div>
+
+              <label class="toggle-row" for="toggleDateStamp">
+                <span>Show Retro Date Stamp (<span id="dateStampPreview">26.12.2026</span>)</span>
+                <input type="checkbox" id="toggleDateStamp" class="switch-input" checked>
+              </label>
+
+              <div class="field-group">
+                <label class="field-label" for="photoRadiusSlider">Photo Corner Softness</label>
+                <div class="range-row">
+                  <input type="range" id="photoRadiusSlider" min="0" max="28" value="8">
+                  <span class="inspector-val" id="photoRadiusVal">8px</span>
+                </div>
+              </div>
+
+              <!-- Copy / Paste Look (Vibe Recipe) -->
+              <div class="custom-frame-box" style="margin-top:0;">
+                <div class="section-header" style="margin-bottom:6px;">
+                  <span class="tool-label">Vibe Recipe (Share Look)</span>
+                  <button type="button" class="chip-btn btn-sm" id="btnCopyRecipe">Copy Recipe</button>
+                </div>
+                <div class="recipe-row">
+                  <input type="text" id="recipeInput" class="text-input" placeholder="Paste AURA:... code from a friend" aria-label="Paste Vibe Recipe code">
+                  <button type="button" class="btn btn-soft btn-sm" id="btnPasteRecipe">Apply</button>
+                </div>
+              </div>
+
+              <div class="booth-actions" style="margin-top:4px; margin-bottom:0;">
+                <button type="button" class="btn btn-primary" id="btnDownloadHDStudio">Download HD Strip</button>
+                <button type="button" class="btn btn-soft" id="btnSaveStoryStudio">Save for IG Story (9:16)</button>
+                <button type="button" class="btn btn-soft" id="btnSaveVaultStudio">Save to Vault</button>
+              </div>
+              <p class="section-hint" style="margin:0;">Exports a crisp, watermark-free high-resolution PNG straight to your device.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Sticky Live Photo-Strip Stage -->
+      <aside class="panel-card preview-column" aria-label="Live Photo Strip Preview">
+        <div class="section-header" style="margin-bottom:8px;">
+          <h2 class="section-title">Live Preview</h2>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="chip-btn btn-sm" id="btnQuickDrawStrip" aria-pressed="false" title="Toggle Doodle Brush">Draw</button>
+            <span class="section-hint" id="stripMetaLabel">4-Cut · Classic White</span>
+          </div>
+        </div>
+
+        <div class="stage-wrap" id="stageWrap">
+          <div class="strip-stage" id="stripStage">
+            <canvas id="stripCanvas" class="strip-canvas" width="600" height="1720"></canvas>
+            <div class="sticker-layer" id="stickerLayer" aria-label="Draggable sticker and text layer"></div>
+            <canvas id="stripDoodleCanvas" class="doodle-canvas" aria-label="Doodle overlay canvas"></canvas>
+            <span class="compare-pill" id="stripCompareHint">Hold to compare</span>
+          </div>
+        </div>
+
+        <div class="stage-footer-actions">
+          <button type="button" class="btn btn-primary" id="btnDownloadHD">Download HD</button>
+          <button type="button" class="btn btn-soft" id="btnSaveVault">Save to Vault</button>
+          <button type="button" class="btn btn-soft story-export-btn" id="btnSaveStory">Save for IG Story (9:16)</button>
+        </div>
+        <p class="stage-tip" id="stageTip">Tip: Hold preview to compare original. Drag stickers/text or toggle Draw to doodle.</p>
+      </aside>
+    </div>
+
+    <!-- ── VIEW 2B: NORMAL CAM (FULL-SCREEN SINGLE PHOTO STUDIO) ────────── -->
+    <section class="panel-card view-panel normal-cam-panel" id="viewNormalCam" aria-label="Normal Cam">
+      <div class="normal-grid">
+        <!-- Left/Main: Full Aesthetic Viewfinder -->
+        <div class="normal-stage-col">
+          <div class="normal-topbar">
+            <div>
+              <h2 class="section-title">Normal Cam</h2>
+              <span class="section-hint" id="normalCamStatus">Zero forced borders · Single HD photo</span>
+            </div>
+            <div class="pill-row" style="margin-bottom:0;" role="group" aria-label="Aspect ratio">
+              <button type="button" class="chip-btn btn-sm" data-nc-ratio="1:1">1:1</button>
+              <button type="button" class="chip-btn btn-sm is-active" data-nc-ratio="4:5">4:5 Post</button>
+              <button type="button" class="chip-btn btn-sm" data-nc-ratio="9:16">9:16 Story</button>
+              <button type="button" class="chip-btn btn-sm" data-nc-ratio="full">Full</button>
+            </div>
+          </div>
+
+          <div class="normal-viewport-wrap">
+            <div class="normal-viewport ratio-4-5" id="normalViewport">
+              <video id="normalVideo" class="normal-video" autoplay playsinline muted></video>
+              <canvas id="normalPreviewCanvas" class="normal-preview-canvas is-hidden"></canvas>
+              <div class="normal-overlay-vignette is-hidden" id="ncVignetteOverlay" aria-hidden="true"></div>
+              <div class="normal-overlay-grain is-hidden" id="ncGrainOverlay" aria-hidden="true"></div>
+              <div class="normal-overlay-date is-hidden" id="ncDateOverlay" aria-hidden="true">26.12.2026</div>
+              <div class="sticker-layer" id="ncTextLayer" aria-label="Draggable text layer for Normal Cam"></div>
+              <canvas id="ncDoodleCanvas" class="doodle-canvas" aria-label="Normal Cam doodle overlay"></canvas>
+              <span class="compare-pill is-hidden" id="ncCompareHint">Hold to compare</span>
+
+              <div class="camera-hud-top">
+                <span class="hud-pill"><span class="live-dot is-off" id="ncLiveDot"></span><span id="ncStateText">Camera Off</span></span>
+                <span class="hud-pill" id="ncFilterHud">Original Clean · 100%</span>
+              </div>
+
+              <div class="camera-fallback" id="ncFallback">
+                <div class="camera-fallback-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </div>
+                <h3>Full-Screen Normal Cam</h3>
+                <p>Enable your camera for live filtered selfies, or upload any photo to edit with Instagram &amp; film filters.</p>
+                <div class="pill-row" style="justify-content:center; margin-top:6px; margin-bottom:0;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnNcStartCam">Enable Camera</button>
+                  <button type="button" class="btn btn-soft btn-sm" id="btnNcPickGallery">Pick from Gallery</button>
+                  <button type="button" class="btn btn-soft btn-sm" id="btnNcLoadDemo">Try Sample</button>
+                </div>
+              </div>
+
+              <div class="countdown-overlay" id="ncCountdownOverlay" aria-live="polite">
+                <span class="countdown-num" id="ncCountdownNum">3</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Shutter & Save Bar -->
+          <div class="normal-shutter-bar">
+            <button type="button" class="btn btn-primary" id="btnNcSnap">Snap Photo</button>
+            <button type="button" class="btn btn-soft is-hidden" id="btnNcRetake">Back to Live</button>
+            <button type="button" class="btn btn-soft" id="btnNcSaveHD">Save HD Photo</button>
+            <button type="button" class="btn btn-soft" id="btnNcSendStrip">Send to Strip →</button>
+          </div>
+        </div>
+
+        <!-- Right: Compact Controls & Filter Library -->
+        <aside class="normal-controls-col">
+          <!-- Camera & Timer Quick Tools -->
+          <div class="quick-tools" style="margin-bottom:12px;">
+            <div class="tool-group">
+              <span class="tool-label">Timer</span>
+              <button type="button" class="chip-btn btn-sm" data-nc-timer="0">Off</button>
+              <button type="button" class="chip-btn btn-sm is-active" data-nc-timer="3">3s</button>
+              <button type="button" class="chip-btn btn-sm" data-nc-timer="10">10s</button>
+            </div>
+            <div class="tool-group">
+              <button type="button" class="chip-btn btn-sm is-active" id="btnNcMirror" aria-pressed="true">Mirror</button>
+              <button type="button" class="chip-btn btn-sm" id="btnNcFlip">Flip Cam</button>
+              <button type="button" class="chip-btn btn-sm" id="btnNcGalleryTop">Gallery</button>
+              <button type="button" class="chip-btn btn-sm is-active" id="btnNcSoundToggle" aria-pressed="true" title="Toggle countdown beeps and shutter sound">Sound: On</button>
+            </div>
+          </div>
+
+          <!-- Quick Overlays -->
+          <div class="custom-frame-box" style="margin-top:0; margin-bottom:12px;">
+            <span class="tool-label">Quick Overlays</span>
+            <div class="pill-row" style="margin-top:8px; margin-bottom:0;">
+              <button type="button" class="chip-btn btn-sm" id="btnNcToggleDate" aria-pressed="false">Date Stamp</button>
+              <button type="button" class="chip-btn btn-sm" id="btnNcToggleVignette" aria-pressed="false">Soft Vignette</button>
+              <button type="button" class="chip-btn btn-sm" id="btnNcToggleGrain" aria-pressed="false">Film Grain</button>
+              <button type="button" class="chip-btn btn-sm" id="btnNcDrawToggle" aria-pressed="false">Draw: Off</button>
+            </div>
+          </div>
+
+          <!-- Filter Intensity & Soft Glow Sliders -->
+          <div class="custom-frame-box" style="margin-top:0; margin-bottom:12px;">
+            <div class="range-row">
+              <label for="ncFilterIntensity" class="field-label" style="min-width:98px;">Intensity</label>
+              <input type="range" id="ncFilterIntensity" min="0" max="100" value="100">
+              <span class="inspector-val" id="ncFilterIntensityVal">100%</span>
+            </div>
+            <div class="range-row" style="margin-top:8px;">
+              <label for="ncSoftGlowSlider" class="field-label" style="min-width:98px;">Soft Glow</label>
+              <input type="range" id="ncSoftGlowSlider" min="0" max="100" value="0">
+              <span class="inspector-val" id="ncSoftGlowVal">0%</span>
+            </div>
+          </div>
+
+          <!-- Quick Text & Doodle Box -->
+          <div class="custom-frame-box" style="margin-top:0; margin-bottom:12px;">
+            <span class="tool-label">Add Text / Doodle</span>
+            <div class="text-add-row" style="margin-top:6px;">
+              <input type="text" id="ncTextInput" class="text-input" maxlength="48" placeholder="Type caption for photo...">
+              <button type="button" class="btn btn-primary btn-sm" id="btnNcAddText">Add</button>
+            </div>
+            <div class="swatch-row" style="margin-top:8px;" id="ncDrawControls">
+              <button type="button" class="slot-mini-btn" id="btnNcDoodleUndo" style="flex:0 0 auto; padding:5px 10px;">Undo</button>
+              <button type="button" class="slot-mini-btn" id="btnNcDoodleClear" style="flex:0 0 auto; padding:5px 10px;">Clear Doodles</button>
+            </div>
+          </div>
+
+          <!-- Categorized 18-Filter Library -->
+          <div class="section-header" style="margin-bottom:6px;">
+            <span class="tool-label">Filters (18)</span>
+            <span class="section-hint" id="ncActiveFilterLabel">Original Clean</span>
+          </div>
+          <div class="filter-cat-tabs" id="ncFilterCats" role="group" aria-label="Normal Cam filter categories">
+            <button type="button" class="chip-btn btn-sm is-active" data-fcat="all">All</button>
+            <button type="button" class="chip-btn btn-sm" data-fcat="instagram">Instagram</button>
+            <button type="button" class="chip-btn btn-sm" data-fcat="film">Pinterest &amp; Film</button>
+          </div>
+          <div class="filters-grid normal-filters-grid" id="ncFiltersGrid"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Hidden single-file gallery input for Normal Cam -->
+    <input type="file" id="ncGalleryInput" accept="image/*" class="sr-only" aria-label="Upload photo for Normal Cam">
+
+    <!-- ── VIEW 3: MY STRIP VAULT (OFFLINE LOCALSTORAGE GALLERY) ──────────── -->
+    <section class="panel-card view-panel" id="viewVault" aria-label="My Strip Vault">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">My Strip Vault</h2>
+          <span class="section-hint">Saved offline inside your browser — zero cloud, zero login</span>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" id="btnClearVault">Clear Vault</button>
+      </div>
+      <div class="vault-grid" id="vaultGrid"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    AuraBooth runs 100% locally in your browser · Zero uploads · Zero watermarks · Add to Home Screen for offline use
+  </footer>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

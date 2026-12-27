@@ -1,0 +1,13 @@
+# Android build outputs & signing secrets
+android_app/build/
+*.keystore
+*.jks
+*.idsig
+*.apk
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
