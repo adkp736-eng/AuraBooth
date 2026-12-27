@@ -1,61 +1,51 @@
-<div align="center">
-  <img src="icon.svg" width="88" height="88" alt="AuraBooth Logo" />
-  <h1>AuraBooth</h1>
-  <p><strong>Ultra-aesthetic, offline-first web photobooth &amp; photo-strip studio</strong></p>
-  <p>
-    <img src="https://img.shields.io/badge/Vanilla-HTML%20%7C%20CSS%20%7C%20JS-ff9ebe?style=flat-square" alt="Vanilla Stack" />
-    <img src="https://img.shields.io/badge/PWA-Offline%20Ready-7be2ff?style=flat-square" alt="PWA Ready" />
-    <img src="https://img.shields.io/badge/Android-APK%20v1.1.0-7fa074?style=flat-square" alt="Android APK" />
-    <img src="https://img.shields.io/badge/License-MIT-cbd5e1?style=flat-square" alt="MIT License" />
-  </p>
-</div>
+# AuraBooth
 
----
+Zero-backend, offline-first Pinterest-core photobooth and aesthetic Normal Cam built with pure HTML, CSS, and vanilla JavaScript.
 
-AuraBooth is a lightweight, Pinterest-core photobooth and photo-strip studio built with **pure HTML, CSS, and vanilla JavaScript** — zero frameworks, zero backend, zero login, and zero watermarks. Engineered to run smoothly even on low-RAM Android phones (2–3 GB RAM) and older laptops using GPU-only `transform`/`opacity` animations.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white)](https://YOUR-SITE-NAME.netlify.app)
+[![Repository](https://img.shields.io/badge/GitHub-adkp736--eng%2FAuraBooth-181717?style=flat-square&logo=github)](https://github.com/adkp736-eng/AuraBooth)
+[![Stack](https://img.shields.io/badge/Stack-HTML%20%7C%20CSS%20%7C%20Vanilla%20JS-334155?style=flat-square)](#how-it-works--tech-stack)
+[![License](https://img.shields.io/badge/License-MIT-64748b?style=flat-square)](LICENSE)
 
-## ✨ Features
+## Screenshots
 
-### 1. 1-Tap UI Theme Switcher (Saved Locally)
-- **Coquette Cream & Rose** — Soft blush pink, warm cream paper cards, pearl borders, serif & handwritten accents
-- **Icy Y2K Chrome** — Luminous silver, frosted liquid glass, cool icy-blue aura
-- **Frutiger Aero Sky** — Glossy sky-blue & aqua glass bubbles, crisp white specular highlights
-- **Matcha & Scrapbook** — Sage green, warm kraft-paper dot-grid journal feel
-- **Streetwear Slate & Silver** — Clean architectural concrete, metallic silver borders, minimal type
+| Normal Cam | Strip Editor |
+| --- | --- |
+| ![Normal Cam preview](screenshots/normal-cam.png) | ![Strip Editor preview](screenshots/strip-editor.png) |
 
-### 2. Dual Capture Modes
-- **Photobooth Strip Mode:** 1-Cut Polaroid, 2-Cut Vertical, 3-Cut Strip, and classic Korean 4-Cut Strip (`Life4Cuts` style) with live WebRTC camera, 3-2-1 countdown, white screen-flash, mirror toggle, front/rear camera flip, per-slot retake, and **batch multi-file gallery upload**.
-- **Normal Cam Mode:** Full-screen aesthetic camera for single photos with aspect ratio toggles (`1:1`, `4:5 Post`, `9:16 Story`, `Full`), timer (`Off`, `3s`, `10s`), live filters, optional retro date stamp, soft vignette, film grain, and 1-tap **Send to Strip**.
+## Features
 
-### 3. 13 Switchable Frames
-Classic White Film · Coquette Ribbon & Lace · Y2K Liquid Chrome · Pink Gingham · Sky Gingham · 35mm Film Roll (`01A`–`04A`) · Retro Cafe Receipt (with barcode & `TOTAL: 100% VIBES`) · Scrapbook Dot-Grid & Washi Tape · Frutiger Aero Aqua · Cow Print Indie · Leopard Print Indie · Retro Checkerboard · Custom Color & Gradient Studio.
+- **5 UI Themes:** Instant CSS custom property switching persisted in `localStorage` — Coquette Cream & Rose, Icy Y2K Chrome, Frutiger Aero Sky, Matcha & Scrapbook, and Streetwear Slate & Silver.
+- **Dual Capture Modes:**
+  - **Normal Cam:** Single-photo camera with `1:1`, `4:5`, `9:16`, and `Full` aspect ratios, timer (`Off`, `3s`, `10s`), front/rear flip, mirror toggle, optional date stamp, soft vignette, film grain, and 1-tap Send to Strip.
+  - **Photobooth Strips:** `1-Cut` Polaroid, `2-Cut`, `3-Cut`, and `4-Cut` (`Life4Cuts`-style) layouts with countdown capture, per-slot retake, and `multiple`-file batch gallery upload.
+- **Filter Library (18 Total):** 10 Instagram-inspired looks (`Clarendon`, `Valencia`, `Gingham`, `Juno`, `Lark`, `Oslo`, `Jakarta`, `Tokyo`, `Aden`, `Crema`), 7 film/editorial presets (`Sony Digicam`, `Kodak Gold 200`, `Soft Angel Glow`, `Coquette Pastel`, `Dark Moody`, `VHS 98`, `Clean Minimal`), plus Original Clean. Includes synced `0%–100%` **Filter Intensity** and **Soft Glow** sliders and press-and-hold **Before/After Compare**.
+- **13 Switchable Frames:** Classic White, Coquette Lace, Y2K Chrome, Pink Gingham, Sky Gingham, 35mm Film Roll (`01A`–`04A`), Cafe Receipt (barcode + footer), Scrapbook Dot-Grid & Tape, Frutiger Aero Aqua, Cow Print, Leopard Indie, Retro Checkerboard, and Custom Solid/Gradient Studio.
+- **Stickers, Text, Doodles & Music Widget:**
+  - 54 inline SVG stickers and retro text badges across 3 categories.
+  - Editable **Now Playing** Music Widget (custom title, artist, square cover upload or 4 presets, progress slider, 3 card styles: Frosted Glass, Dark Vinyl, Coquette Pastel).
+  - Draggable/rotatable/scalable custom text (4 fonts, 5 ink colors) and a lightweight vector doodle brush with Undo and Clear.
+- **Export & Sharing:**
+  - Watermark-free HD PNG export (`1200px` wide) and `1080×1920` **IG Story (9:16)** export matching the active theme.
+  - **Vibe Recipes:** Encode/decode theme, frame, filter, intensity, glow, and date stamp state as a compact `AURA:<base64>` string for sharing looks.
+- **Offline PWA & Android Wrapper:** Installable via `manifest.json` + service worker (`sw.js`), with an optional zero-AndroidX WebView wrapper in `android_app/`.
 
-### 4. 18 Real-Time Filters + Soft Retouch Glow
-- **Instagram & Story (10):** `Clarendon`, `Valencia`, `Gingham`, `Juno`, `Lark`, `Oslo`, `Jakarta`, `Tokyo`, `Aden`, `Crema`
-- **Pinterest & Film (7):** `Sony Digicam`, `Kodak Gold 200`, `Soft Angel Glow`, `Coquette Pastel`, `Dark Moody`, `VHS 98`, `Clean Minimal`
-- **Original Clean** + smooth `0%–100%` **Filter Intensity** and **Soft Glow** sliders.
+## How It Works / Tech Stack
 
-### 5. Creative Scrapbook Tools
-- **54 Stickers & Retro Stamps:** Organized across *Cute & Coquette*, *Y2K & Streetwear*, and *Retro Stamps & Badges*.
-- **Editable "Now Playing" Music Widget:** Custom song title, artist, cover art upload or 4 presets (*Vinyl Disc*, *Sunset Blush*, *Aero Aqua*, *Matcha Cream*), progress slider, and 3 widget styles (*Frosted Glass*, *Dark Vinyl*, *Coquette Pastel*).
-- **Custom Text & Handwritten Captions:** 4 fonts (*Handwritten*, *Clean Serif*, *Bold Street*, *Receipt Mono*) × 5 ink swatches, draggable/rotatable/scalable anywhere.
-- **Doodle / Brush Pen:** Smooth lightweight vector overlay canvas with 5 ink colors, thickness slider, **Undo**, and **Clear Doodles**.
-- **Before / After Hold-to-Compare:** Press and hold anywhere on the preview to temporarily view the raw original image.
+| Component | Implementation |
+| --- | --- |
+| **Image Pipeline** | HTML5 `<canvas>` with hardware-accelerated `ctx.filter` compositing; uploaded and captured images are downscaled immediately (`1100px` max side) to avoid holding multi-megapixel bitmaps in memory. |
+| **Camera Capture** | WebRTC `navigator.mediaDevices.getUserMedia` sharing a single active stream across Photobooth and Normal Cam modes so duplicate video decoders are never opened. |
+| **Overlays & Doodles** | Hybrid rendering: base frame and filtered photos render to a cached `<canvas>`, while stickers, text, and music widgets use GPU-composited `transform`/`opacity` DOM layers during editing. Doodles store normalized vector strokes instead of full-canvas pixel snapshots, keeping Undo O(1) in memory and crisp at HD export resolution. |
+| **Audio Feedback** | Web Audio API synthesizes countdown ticks and a bandpass-filtered noise shutter click at runtime — zero external MP3 assets. |
+| **Offline Vault** | Compressed JPEG thumbnails stored in `localStorage` with `QuotaExceededError` handling that trims the oldest entry or surfaces a clean prompt instead of failing silently. |
+| **Offline Caching** | Service worker (`sw.js`) uses stale-while-revalidate for the app shell (`index.html`, `style.css`, `app.js`, `manifest.json`, `icon.svg`) with `updateViaCache: 'none'`. |
 
-### 6. Sharing, Export & Offline Storage
-- **Download HD Strip / Photo:** Watermark-free high-resolution PNG export baked directly on HTML5 `<canvas>`.
-- **Save for IG Story (9:16):** Crisp `1080×1920` story export matching your active UI theme gradient.
-- **Vibe Recipe (Copy / Paste Look):** Share your exact Theme + Frame + Filter + Glow + Date combo as a compact `AURA:<base64>` code.
-- **Web Audio API Sounds:** Zero-MP3 synthesized countdown beeps and mechanical shutter click with persistent Mute toggle.
-- **My Strip Vault:** Offline compressed thumbnail gallery in `localStorage` with graceful quota handling.
+**Low-RAM design (2–3 GB devices):** No JS framework runtime, no heavy animation libraries, no per-pixel CPU loops on every frame, cached filtered slot canvases, single shared camera stream, and GPU-only `transform`/`opacity` transitions.
 
-## 📱 Mobile & Desktop Responsive
-- **Desktop:** Spacious 2-column sticky Live Preview studio.
-- **Mobile:** Slim single-row top bar, thumb-reachable fixed bottom navigation bar, Studio Live Preview pinned on top so every edit updates in view, safe `touch-action` vertical scrolling, and `16px` inputs to prevent mobile auto-zoom.
+## Run Locally
 
-## 🚀 Run Locally (Web / PWA)
-
-Serve over HTTP (required for WebRTC camera access & Service Worker):
+WebRTC camera access and service workers require HTTP(S) rather than `file://`.
 
 ```bash
 git clone https://github.com/adkp736-eng/AuraBooth.git
@@ -63,39 +53,37 @@ cd AuraBooth
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000` in Chrome/Safari/Edge. Tap **"Add to Home Screen"** to install it as an offline PWA.
+Open `http://localhost:8000` in a modern browser. (Any static server such as `npx serve .` works equally well.)
 
-## 📦 Android App (APK)
+## Deploy on Netlify
 
-A lightweight native Android WebView wrapper lives inside [`android_app/`](android_app/):
-- Minimum SDK: **Android 7.0 (API 24)** · Target SDK: **Android 15 (API 35)**
-- Zero AndroidX bloat (~74 KB APK)
-- Runtime camera permission + WebRTC video capture
-- Native multi-file gallery picker
-- Direct save to `Pictures/AuraBooth/` via Android `MediaStore`
+No build step is required.
 
-Check the [**Releases**](https://github.com/adkp736-eng/AuraBooth/releases) tab to download the latest signed `AuraBooth.apk`.
+1. Sign in to [Netlify](https://app.netlify.com/) and select **Add new site → Import an existing project**.
+2. Connect GitHub and select `adkp736-eng/AuraBooth`.
+3. Configure build settings:
+   - **Branch:** `main`
+   - **Build command:** *(leave empty)*
+   - **Publish directory:** `.`
+4. Click **Deploy site**, then replace the placeholder `https://YOUR-SITE-NAME.netlify.app` link at the top of this README with your live URL.
 
-## 🗂️ Project Structure
+HTTPS is provisioned automatically, enabling mobile WebRTC camera access and PWA installation via **Add to Home screen**.
+
+## Project Structure
 
 ```text
 AuraBooth/
 ├── index.html          # App shell (Booth, Studio, Normal Cam, Vault)
-├── style.css           # Multi-theme frosted-glass & responsive CSS
-├── app.js              # Camera, filters, frames, stickers, music widget, export
-├── manifest.json       # PWA metadata
-├── sw.js               # Offline-first service worker (stale-while-revalidate)
-├── icon.svg            # App vector emblem
-├── android_app/        # Native Android WebView APK wrapper source
-│   ├── AndroidManifest.xml
-│   ├── res/
-│   ├── src/com/aurabooth/studio/MainActivity.java
-│   └── assets/www/
-├── .gitignore
+├── style.css           # Multi-theme CSS variables and responsive desktop/mobile layout
+├── app.js              # Camera, filters, frames, stickers, music widget, doodles, export
+├── manifest.json       # Standalone PWA manifest
+├── sw.js               # Stale-while-revalidate service worker
+├── icon.svg            # Vector app icon
+├── android_app/        # Native Android WebView wrapper (API 24–35)
 ├── LICENSE             # MIT License
 └── README.md
 ```
 
-## 📄 License
+## License
 
-Released under the [MIT License](LICENSE).
+[MIT](LICENSE)
